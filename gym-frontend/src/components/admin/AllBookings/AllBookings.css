@@ -1,0 +1,110 @@
+.bookings-by-date {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.date-group {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.date-group-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.date-group-header h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    flex: 1;
+}
+
+.date-label {
+    font-size: 15px;
+    font-weight: 600;
+    opacity: 0.9;
+}
+
+.booking-count {
+    font-size: 13px;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+.date-group-bookings {
+    padding: 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 12px;
+}
+
+.booking-item-card {
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: all 0.2s;
+}
+
+.booking-item-card:hover {
+    border-color: #667eea;
+    background: #f7fafc;
+    transform: translateY(-2px);
+}
+
+.booking-time {
+    font-size: 16px;
+    font-weight: 700;
+    color: #2d3748;
+}
+
+.booking-member {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #4a5568;
+    font-size: 14px;
+}
+
+.member-icon {
+    font-size: 18px;
+}
+
+.member-name {
+    font-weight: 600;
+}
+
+.empty-state {
+    background: white;
+    padding: 60px 20px;
+    text-align: center;
+    color: #a0aec0;
+    font-size: 16px;
+    border-radius: 10px;
+    border: 2px dashed #e2e8f0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .date-group-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .date-group-bookings {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,249 @@
+/* Sessions Management - Calendar Style */
+
+.sessions-by-date {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.date-group {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.date-group-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.date-group-header h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    flex: 1;
+}
+
+.date-label {
+    font-size: 15px;
+    font-weight: 600;
+    opacity: 0.9;
+}
+
+.session-count {
+    font-size: 13px;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+.date-group-sessions {
+    padding: 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+}
+
+.session-card {
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: all 0.2s;
+    background: white;
+}
+
+.session-card:hover {
+    border-color: #667eea;
+    background: #f7fafc;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.session-time-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.session-time {
+    font-size: 18px;
+    font-weight: 700;
+    color: #2d3748;
+}
+
+.session-capacity {
+    font-size: 14px;
+}
+
+.capacity-ok {
+    color: #38a169;
+    font-weight: 600;
+}
+
+.capacity-full {
+    color: #e53e3e;
+    font-weight: 600;
+}
+
+.session-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 8px;
+    border-top: 1px solid #e2e8f0;
+}
+
+/* Status Badges */
+.status-badge {
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.status-open {
+    background: #c6f6d5;
+    color: #22543d;
+}
+
+.status-closed {
+    background: #fed7d7;
+    color: #742a2a;
+}
+
+.status-completed {
+    background: #e2e8f0;
+    color: #4a5568;
+}
+
+.completed-label {
+    color: #a0aec0;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* Buttons */
+.btn-sm {
+    padding: 6px 14px;
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-sm.btn-danger {
+    background: #fc8181;
+    color: white;
+}
+
+.btn-sm.btn-danger:hover {
+    background: #f56565;
+    transform: translateY(-1px);
+}
+
+.btn-sm.btn-success {
+    background: #48bb78;
+    color: white;
+}
+
+.btn-sm.btn-success:hover {
+    background: #38a169;
+    transform: translateY(-1px);
+}
+
+/* Filter Tabs */
+.filter-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.filter-tab {
+    padding: 8px 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 20px;
+    background: white;
+    color: #718096;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.filter-tab:hover {
+    border-color: #667eea;
+    color: #667eea;
+}
+
+.filter-tab.active {
+    background: #667eea;
+    border-color: #667eea;
+    color: white;
+}
+
+/* Alerts */
+.alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.alert-success {
+    background-color: #c6f6d5;
+    color: #22543d;
+    border: 1px solid #9ae6b4;
+}
+
+.alert-error {
+    background-color: #fed7d7;
+    color: #742a2a;
+    border: 1px solid #fc8181;
+}
+
+/* Empty State */
+.empty-state {
+    background: white;
+    padding: 60px 20px;
+    text-align: center;
+    color: #a0aec0;
+    font-size: 16px;
+    border-radius: 10px;
+    border: 2px dashed #e2e8f0;
+}
+
+.view-loading {
+    text-align: center;
+    padding: 60px 20px;
+    color: #718096;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .date-group-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .date-group-sessions {
+        grid-template-columns: 1fr;
+    }
+
+    .session-card {
+        padding: 14px;
+    }
+}

@@ -8,12 +8,12 @@ import com.gymapp.gym_backend.entity.enums.GymSessionStatus;
 import com.gymapp.gym_backend.repository.BookingRepository;
 import com.gymapp.gym_backend.repository.GymSessionRepository;
 import com.gymapp.gym_backend.repository.SessionTemplateRepository;
-import com.gymapp.gym_backend.schedule.WeeklySessionGenerator;
 import com.gymapp.gym_backend.service.SessionTemplateService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -27,17 +27,21 @@ public class SessionTemplateServiceImpl implements SessionTemplateService {
     private final GymSessionRepository sessionRepository;
     private final BookingRepository bookingRepository;
 
+    private final Clock clock;
+
     @Value("${gym.session.default-capacity:6}")
     private int defaultCapacity;
 
     public SessionTemplateServiceImpl(
             SessionTemplateRepository templateRepository,
             GymSessionRepository sessionRepository,
-            BookingRepository bookingRepository
+            BookingRepository bookingRepository,
+            Clock clock
     ) {
         this.templateRepository = templateRepository;
         this.sessionRepository = sessionRepository;
         this.bookingRepository = bookingRepository;
+        this.clock = clock;
     }
 
     @Override
@@ -71,10 +75,9 @@ public class SessionTemplateServiceImpl implements SessionTemplateService {
         // Save template to DB
         SessionTemplate template = new SessionTemplate(dayOfWeek, startHour, endHour);
         templateRepository.save(template);
-        SessionTemplate savedTemplate = templateRepository.save(template);
 
         // Check if this day is still coming this week
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(clock);
         DayOfWeek currentDayOfWeek = today.getDayOfWeek();
 
         // Only create session if the template day is TODAY or LATER this week
@@ -113,43 +116,30 @@ public class SessionTemplateServiceImpl implements SessionTemplateService {
     public void removeTemplate(Long templateId) {
 
         SessionTemplate template = templateRepository.findById(templateId)
-                .orElseThrow(() -> new RuntimeException("Template not found"));
+                .orElseThrow(() -> new IllegalArgumentException("Template not found"));
 
-        // Find all sessions for NEXT WEEK that match this template
-        LocalDate today = LocalDate.now();
+        // Find the matching day next week for this template
+        LocalDate today = LocalDate.now(clock);
         LocalDate nextMonday = today.with(TemporalAdjusters.next(DayOfWeek.MONDAY));
-        LocalDate nextSunday = nextMonday.plusDays(6);
+        LocalDate targetDate = nextMonday.with(TemporalAdjusters.nextOrSame(template.getDayOfWeek()));
 
-        //Find the matching day next week
-        LocalDate targetDate = nextMonday;
-        while (!targetDate.getDayOfWeek().equals(template.getDayOfWeek()) &&
-            targetDate.isBefore(nextSunday.plusDays(1))) {
-            targetDate = targetDate.plusDays(1);
-        }
+        LocalDateTime targetStart = targetDate.atTime(template.getStartHour(), 0);
+        LocalDateTime targetEnd = targetDate.atTime(template.getEndHour(), 0);
 
-        // If found the matching day next week
-        if (targetDate.getDayOfWeek().equals(template.getDayOfWeek()) &&
-            !targetDate.isAfter(nextSunday)) {
+        //Find the session
+        sessionRepository.findByStartTimeAndEndTime(targetStart,targetEnd)
+                .ifPresent(session -> {
+                    //Cancel all active bookings for this session
+                    List<Booking> activeBookings = bookingRepository.findByGymSessionAndStatus(session,BookingStatus.ACTIVE);
 
-            LocalDateTime targetStart = targetDate.atTime(template.getStartHour(), 0);
-            LocalDateTime targetEnd = targetDate.atTime(template.getEndHour(), 0);
+                    for (Booking booking : activeBookings) {
+                        booking.setStatus(BookingStatus.CANCELLED);
+                        booking.setCancelledAt(LocalDateTime.now());
+                    }
 
-            //Find the session
-            sessionRepository.findByStartTimeAndEndTime(targetStart,targetEnd)
-                    .ifPresent(session -> {
-                        //Cancel all active bookings for this session
-                        List<Booking> activeBookings = bookingRepository.findByGymSessionAndStatus(session,BookingStatus.ACTIVE);
-
-                        for (Booking booking : activeBookings) {
-                            booking.setStatus(BookingStatus.CANCELLED);
-                            booking.setCancelledAt(LocalDateTime.now());
-                            bookingRepository.save(booking);
-                        }
-
-                        //Delete the session
-                        sessionRepository.delete(session);
-                    });
-        }
+                    //Delete the session
+                    sessionRepository.delete(session);
+                });
 
         //Remove template from DB
         templateRepository.delete(template);

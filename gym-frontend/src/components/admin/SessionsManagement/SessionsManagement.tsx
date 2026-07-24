@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import { getSessions, closeSession, openSession } from "../../../api/sessionApi";
 import type { GymSession } from "../../../types/GymSession";
+import SharedCalendar from "../../SharedCalendar";
 import "./SessionsManagement.css";
+import "../../SharedCalendar.css";
 
 const SessionsManagement = () => {
     const [sessions, setSessions] = useState<GymSession[]>([]);
@@ -9,6 +11,34 @@ const SessionsManagement = () => {
     const [filter, setFilter] = useState<"OPEN" | "COMPLETED" | "CLOSED">("OPEN");
     const [success, setSuccess] = useState("");
     const [error, setError] = useState("");
+
+    // Calendar state — only meaningful when filter === "COMPLETED"
+    const [currentDate, setCurrentDate] = useState(new Date());
+    const [selectedDay, setSelectedDay] = useState<Date | null>(null);
+
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+
+    const prevMonth = () => {
+        setCurrentDate(new Date(year, month - 1, 1));
+        setSelectedDay(null);
+    };
+
+    const nextMonth = () => {
+        setCurrentDate(new Date(year, month + 1, 1));
+        setSelectedDay(null);
+    };
+
+    const handleDayClick = (day: number) => {
+        setSelectedDay(new Date(year, month, day));
+    };
+
+    const isToday = (day: number): boolean => {
+        const date = new Date(year, month, day);
+        const today = new Date();
+        return date.toDateString() === today.toDateString();
+    };
+    // End calendar logic
 
 
     const showSuccess = (msg: string) => {
@@ -95,7 +125,14 @@ const SessionsManagement = () => {
 
     // Group sessions by date
     const groupSessionsByDate = () => {
-        const filtered = sessions.filter(s => s.status === filter);
+        let filtered = sessions.filter(s => s.status === filter);
+
+        // When browsing Completed, only show the selected day's sessions
+        if (filter === "COMPLETED") {
+            filtered = selectedDay
+                ? filtered.filter(s => formatDate(s.startTime) === formatDate(selectedDay.toISOString()))
+                : [];
+        }
  
         const grouped: Record<string, GymSession[]> = {};
  
@@ -136,7 +173,7 @@ const SessionsManagement = () => {
 
     return (
         <div className="admin-view">
-            <h1>Sessions Management</h1>
+            <h1 className="title">Sessions Management</h1>
             <br></br>
  
             {/* Success/Error Messages */}
@@ -164,11 +201,43 @@ const SessionsManagement = () => {
                     CLOSED ({sessions.filter(s => s.status === "CLOSED").length})
                 </button>
             </div>
+
+            {filter === "COMPLETED" && (
+                <div className="booking-calendar">
+                    <SharedCalendar
+                    currentDate={currentDate}
+                    selectedDay={selectedDay}
+                    onPrevMonth={prevMonth}
+                    onNextMonth={nextMonth}
+                    onDayClick={handleDayClick}
+                    getDayClass={(day) => {
+                        const isTodayDay = isToday(day);
+                        const dayDate = new Date(year, month, day);
+                        const hasCompleted = sessions.some(s =>
+                            s.status === "COMPLETED" && formatDate(s.startTime) === formatDate(dayDate.toISOString())
+                        );
+                        return `
+                            ${isTodayDay ? 'today' : ''}
+                            ${hasCompleted ? 'clickable' : ''}
+                        `;
+                    }}
+                    renderDayContent={(day) => {
+                        const dayDate = new Date(year, month, day);
+                        const hasCompleted = sessions.some(s =>
+                            s.status === "COMPLETED" && formatDate(s.startTime) === formatDate(dayDate.toISOString())
+                        );
+                        return hasCompleted ? <div className="has-sessions-dot">•</div> : null;
+                    }}
+                    />
+                </div>
+            )}
  
             {/* Sessions Grouped by Date */}
             {groupedSessions.length === 0 ? (
                 <div className="empty-state">
-                    No {filter.toLowerCase()} sessions found
+                    {filter === "COMPLETED" && !selectedDay
+                        ? "Select a day to view completed sessions"
+                        : `No ${filter.toLowerCase()} sessions found`}
                 </div>
             ) : (
                 <div className="sessions-by-date">

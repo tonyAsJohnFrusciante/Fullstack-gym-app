@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { getActiveBookings, getBookingHistory, cancelMyBooking } from "../../../api/bookingApi";
 import type { Booking } from "../../../types/Booking";
 import "./BookingHistory.css";
+import { formatTime } from "../../../utils/dateUtils";
 
 const BookingHistory = () => {
   const [activeBookings, setActiveBookings] = useState<Booking[]>([]);
@@ -14,16 +15,20 @@ const BookingHistory = () => {
     try {
       setLoading(true);
       const [activeRes, pastRes] = await Promise.all([
-        getActiveBookings(0, 100),
-        getBookingHistory(0, 100)
+        getActiveBookings(0, 20),
+        getBookingHistory(0, 12)
       ]);
 
       const sortedUpcoming = activeRes.content.sort((a: Booking, b: Booking) => 
             new Date(a.startTime).getTime() - new Date(b.startTime).getTime()
         );
+
+      const sortedPastBookings = pastRes.content.sort((a :Booking, b :Booking) =>
+            new Date(b.startTime).getTime() - new Date(a.startTime).getTime()
+        );
       
       setActiveBookings(sortedUpcoming);
-      setPastBookings(pastRes.content);
+      setPastBookings(sortedPastBookings);
     } catch (err) {
       console.error("Failed to load bookings", err);
       setError("Failed to load booking history");
@@ -64,13 +69,6 @@ const BookingHistory = () => {
     });
   };
 
-  const formatTime = (dateString: string) => {
-    return new Date(dateString).toLocaleTimeString('en-US', {
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
-
   const isPastButCancellable = (startTime: string) => {
     const sessionStart = new Date(startTime);
     const now = new Date();
@@ -86,7 +84,6 @@ const BookingHistory = () => {
     <div className="booking-history">
       <div className="history-header">
         <h1>Booking History</h1>
-        <p className="subtitle">View your upcoming and past gym sessions</p>
       </div>
 
       {/* Success/Error Messages */}
@@ -173,10 +170,6 @@ const BookingHistory = () => {
                   <span className="time-text">
                     {formatTime(booking.startTime)} - {formatTime(booking.endTime)}
                   </span>
-                </div>
-
-                <div className="booking-stats">
-                  <span className="stat-item">✓ Attended</span>
                 </div>
               </div>
             ))}

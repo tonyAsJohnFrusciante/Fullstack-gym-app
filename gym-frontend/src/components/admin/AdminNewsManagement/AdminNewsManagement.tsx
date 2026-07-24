@@ -113,7 +113,7 @@ const AdminNewsManagement = () => {
         <div className="admin-view">
             <div className="admin-news-header">
                 <div>
-                    <h1>News Management</h1>
+                    <h1 className="title">News Management</h1>
                 </div>
                 <button 
                     className="admin-btn-create-news" 

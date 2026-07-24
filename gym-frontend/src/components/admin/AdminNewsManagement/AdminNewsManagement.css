@@ -1,4 +1,7 @@
-/* ADMIN NEWS MANAGEMENT - EXACT MATCH TO MEMBER STYLE */
+.admin-view {
+    max-width: 1200px;
+    margin: 0 auto;
+}
 
 /* Header */
 .admin-news-header {

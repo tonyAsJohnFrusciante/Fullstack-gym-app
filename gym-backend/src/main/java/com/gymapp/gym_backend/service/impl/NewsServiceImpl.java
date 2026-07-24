@@ -26,7 +26,7 @@ public class NewsServiceImpl implements NewsService {
     @Override
     public News getNewsById(Long id) {
         return newsRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("News not found"));
+                .orElseThrow(() -> new IllegalArgumentException("News not found"));
     }
 
     @Override

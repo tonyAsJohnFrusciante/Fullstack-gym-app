@@ -1,4 +1,7 @@
-/* Sessions Management - Calendar Style */
+.title {
+    font-size: 28px;
+    margin-bottom: 25px;
+}
 
 .sessions-by-date {
     display: flex;

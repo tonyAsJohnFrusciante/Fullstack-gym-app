@@ -10,7 +10,7 @@ const AllBookings = () => {
     const [bookings, setBookings] = useState<Booking[]>([]);
     const [loading, setLoading] = useState(true);
     const [currentDate, setCurrentDate] = useState(new Date());
-    const [selectedDay, setSelectedDay] = useState<Date | null>(null);
+    const [selectedDay, setSelectedDay] = useState<Date | null>(new Date());
 
     const year = currentDate.getFullYear();
     const month = currentDate.getMonth();
@@ -26,6 +26,8 @@ const AllBookings = () => {
     };
 
     const handleDayClick = (day: number) => {
+        if (isSunday(day)) return;
+
         const clickedDate = new Date(year, month, day);
         setSelectedDay(clickedDate);
     };
@@ -34,6 +36,11 @@ const AllBookings = () => {
         const date = new Date(year, month, day);
         const today = new Date();
         return date.toDateString() === today.toDateString();
+    };
+
+    const isSunday = (day: number): boolean => {
+    const date = new Date(year, month, day);
+    return date.getDay() === 0;
     };
 
     const loadBookings = async () => {
@@ -91,7 +98,7 @@ const AllBookings = () => {
 
     const displayedGroups = selectedDay 
         ? groupedBookings.filter(group => group.date === formatDate(selectedDay.toString()))
-        : groupedBookings;
+        : [];
 
     if (loading) return <div className="view-loading">Loading bookings...</div>;
 
@@ -107,7 +114,7 @@ const AllBookings = () => {
 
     return (
         <div className="booking-calendar">
-            <h1>All Bookings</h1>
+            <h1 className="title">Bookings</h1>
 
             <SharedCalendar
                 currentDate={currentDate}
@@ -117,10 +124,12 @@ const AllBookings = () => {
                 onDayClick={handleDayClick}
                 getDayClass={(day) => {
                     const isTodayDay = isToday(day);
+                    const isSundayDay = isSunday(day);
 
                     return `
                         ${isTodayDay ? 'today' : ''}
-                        clickable
+                        ${isSundayDay ? 'sunday' : ''}
+                        ${isSundayDay ? '' : 'clickable'}
                     `;
                 }}
                 renderDayContent={(day) => {
@@ -141,7 +150,7 @@ const AllBookings = () => {
                 <div className="empty-state">
                     {selectedDay 
                         ? `No bookings for ${selectedDay.toLocaleDateString('en-GB')}`
-                        : 'No bookings found'
+                        : 'Select a day to view bookings'
                     }
                 </div>
             ) : (

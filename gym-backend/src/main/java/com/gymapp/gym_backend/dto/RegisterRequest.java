@@ -24,7 +24,6 @@ public class RegisterRequest {
     private String telephone;
 
     @NotBlank(message = "Password is required")
-
     @Size(min = 7, max = 20, message = "Password must be at least 7 characters. Password must be at most 20 characters")
     private String password;
 

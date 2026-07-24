@@ -6,7 +6,6 @@ type Props = {
     onPrevMonth: () => void;
     onNextMonth: () => void;
     onDayClick: (day: number) => void;
-
     renderDayContent?: (day: number) => React.ReactNode;
     getDayClass?: (day: number) => string;
 };
@@ -35,6 +34,8 @@ const SharedCalendar = ({
     ];
 
     const calendarDays: (number | null)[] = [];
+    
+    // Adjust Sunday to be the last/6th day of the week
     const adjustedStartDay = startingDayOfWeek === 0 ? 6 : startingDayOfWeek - 1;
 
     for (let i = 0; i < adjustedStartDay; i++) {
@@ -47,9 +48,9 @@ const SharedCalendar = ({
     return (
         <>
             <div className="calendar-header">
-                <button onClick={onPrevMonth} className="calendar-nav-btn">←</button>
+                <button onClick={onPrevMonth} className="calendar-nav-btn">⤌</button>
                 <h2>{monthNames[month]} {year}</h2>
-                <button onClick={onNextMonth} className="calendar-nav-btn">→</button>
+                <button onClick={onNextMonth} className="calendar-nav-btn">⤍</button>
             </div>
 
             <div className="calendar-grid">

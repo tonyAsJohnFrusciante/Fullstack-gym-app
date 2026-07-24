@@ -94,7 +94,7 @@ const TemplateManager = () => {
     return (
         <div className="template-manager">
             <div className="template-header">
-                <h1>Weekly Schedule Template</h1>
+                <h1 className="title">Weekly Schedule Template</h1>
             </div>
 
             {/* Alerts */}

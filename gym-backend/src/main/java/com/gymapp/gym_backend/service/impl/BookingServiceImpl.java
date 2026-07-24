@@ -12,6 +12,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -25,16 +26,21 @@ public class BookingServiceImpl implements BookingService {
     private final GymSessionRepository gymSessionRepository;
     private final UserRepository userRepository;
 
+    private final Clock clock;
+
     @Value("${gym.booking.close-minutes}")
     private int closeMinutes;
 
     public BookingServiceImpl(
             BookingRepository bookingRepository,
             GymSessionRepository gymSessionRepository,
-            UserRepository userRepository) {
+            UserRepository userRepository,
+            Clock clock
+    ) {
         this.bookingRepository = bookingRepository;
         this.gymSessionRepository = gymSessionRepository;
         this.userRepository = userRepository;
+        this.clock = clock;
     }
 
     @Override
@@ -47,7 +53,7 @@ public class BookingServiceImpl implements BookingService {
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new BusinessConflictException("User not found"));
 
-        if (session.getStartTime().isBefore(LocalDateTime.now())) {
+        if (session.getStartTime().isBefore(LocalDateTime.now(clock))) {
             throw new BusinessConflictException("Session has already started or finished");
         }
 
@@ -56,7 +62,7 @@ public class BookingServiceImpl implements BookingService {
         }
 
         LocalDateTime closingTime = session.getStartTime().minusMinutes(closeMinutes);
-        if (LocalDateTime.now().isAfter(closingTime)) {
+        if (LocalDateTime.now(clock).isAfter(closingTime)) {
             throw new BusinessConflictException("Bookings close " + closeMinutes + " minutes before session start");
         }
 
@@ -141,7 +147,7 @@ public class BookingServiceImpl implements BookingService {
 
         return bookingRepository.findByUserAndGymSession_StartTimeAfterAndGymSession_Status(
                 user,
-                LocalDateTime.now(),
+                LocalDateTime.now(clock),
                 GymSessionStatus.OPEN,
                 pageable
         );

@@ -1,6 +1,6 @@
 /* Container */
 .booking-calendar {
-    max-width: 800px;
+    max-width: 1000px;
     margin: 0 auto;
     padding: 20px;
 }
@@ -21,12 +21,16 @@
 }
 
 .calendar-nav-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
     background: white;
     border: 2px solid #e2e8f0;
     border-radius: 8px;
     width: 40px;
     height: 40px;
-    font-size: 20px;
+    font-size: 25px;
     cursor: pointer;
     transition: all 0.2s;
     color: #4a5568;
@@ -107,13 +111,16 @@
     color: #e53e3e;
 }
 
+.calendar-day.today.sunday {
+    border-color: #667eea;
+}
+
 .calendar-day.clickable {
     cursor: pointer;
 }
 
 .calendar-day.clickable:hover {
     border-color: #667eea;
-    background: #f7fafc;
     transform: scale(1.05);
 }
 

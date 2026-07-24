@@ -7,15 +7,18 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
 public class SessionAutoCloser {
     private final GymSessionRepository sessionRepository;
+    private final Clock clock;
 
-    public SessionAutoCloser(GymSessionRepository sessionRepository) {
+    public SessionAutoCloser(GymSessionRepository sessionRepository, Clock clock) {
         this.sessionRepository = sessionRepository;
+        this.clock = clock;
     }
 
     @Transactional
@@ -24,7 +27,7 @@ public class SessionAutoCloser {
         List<GymSession> expiredSessions =
                 sessionRepository.findByStatusAndStartTimeBefore(
                         GymSessionStatus.OPEN,
-                        LocalDateTime.now()
+                        LocalDateTime.now(clock)
                 );
 
         for (GymSession session : expiredSessions) {

@@ -54,7 +54,7 @@ const AdminDashboard = () => {
                         className={activeView === "bookings" ? "active" : ""}
                         onClick={() => setActiveView("bookings")}
                     >
-                        All Bookings
+                        Bookings
                     </button>
                     <button
                         className={activeView === "template" ? "active" : ""}
